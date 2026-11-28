@@ -161,7 +161,8 @@ Also map hotspot residues for the top hit with lula2_residue_map.
    Default **Small** if they do not name a tier. Use LULA-1 (`lula1_score`)
    only if they ask for LULA-1.
 3. Use the bounded wait loop in Case 14 with the accepted job ID, then
-   `jobs_get_top_scored_molecules` after success.
+   `jobs_get_top_scored_molecules` after success. For a ranking across multiple scoring jobs,
+   use the [batch export guide](references/lula-batch-top-hits/lula-batch-top-hits.md).
 4. `lula2_residue_map` on the top hit (protein sequence + that SMILES) if they
    asked, or after returning ranked hits.
 5. Nothing is ordered yet.
@@ -530,21 +531,12 @@ Report failed or cancelled work from its actual status. At an observation
 deadline, report the latest state and retained ID so monitoring can resume.
 Do not request one multi-minute or multi-hour MCP wait.
 
-A large LULA-2 scoring request (enough molecules to exceed one shard's
-capacity) does not come back as a single job. It fans out into many jobs
-that share one batch identity (recorded on each job's own
-`scored_shards_manifest.json`, not in `/v2/jobs/history`'s `metadata`), and
-every per-job tool here
-(`jobs_status`, `jobs_get_top_scored_molecules`, `jobs_export_json`) is
-scoped to one job_id only — none of them compute a batch-wide winner. If the
-user asks for "the top hit" or a ranked export of a batch like that, do
-**not** call a ranking tool once per job_id in this conversation: with
-dozens or hundreds of shards that floods the context and can stall the
-session entirely. Instead read
-[references/lula-batch-top-hits/lula-batch-top-hits.md](references/lula-batch-top-hits/lula-batch-top-hits.md)
-and run the provided example script, which merges each shard's small,
-already-ranked `top_hits.parquet` outside the conversation and reports back
-only the final ranked result and its file path.
+For the global top rows across a completed LULA batch, use `lula_batch_top_hits`
+once with the batch ID and requested `top_n`. A completed export costs 500 Wallet
+Credits ($5). After approval, submit the export, wait on its returned job ID
+with `jobs_wait`, then use `jobs_get_artifact_url` for `batch_top_hits/ranked.csv`.
+An existing export can be reopened for free. See the [batch export guide](references/lula-batch-top-hits/lula-batch-top-hits.md)
+for batch lookup, limits, and result counts.
 
 ---
 
