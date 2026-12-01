@@ -277,8 +277,17 @@ be ready, and rescore with its `derived_model_id`.
 
 ## Case 6 — Submit a Discovery program
 
-For the Om-selected program, start [Om Discovery Launch](https://omtx.ai/contact).
-For AS-MS on a customer's own selection, use the checkout tools.
+For the Om-selected program, look up the fixed Om Discovery Launch package
+in `discovery_assays`. When the package is orderable, call
+`discovery_launch_quote` with the customer's exact construct sequence. Show
+the package scope, Wallet Credits total and expiry. After the customer
+approves, call `discovery_launch_order` with the same sequence, returned
+`quote_fingerprint` and `expires_at`. Keep the same operation key for retries.
+Use the returned order ID with `discovery_get` to follow protein intake and
+assay progress. If this environment has no orderable fixed package, direct
+the customer to [Om Discovery Launch](https://omtx.ai/contact).
+
+For AS-MS on a customer's own selection, use the checkout tools below.
 
 **You say**
 
