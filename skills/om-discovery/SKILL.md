@@ -2,21 +2,21 @@
 name: om-discovery
 description: >
   Full playbook for hosted Om MCP. Highlight the live omtx.ai products: LULA
-  scoring, Discovery with AS-MS, Discovery Challenges, Diligence, Om
-  Accessible Space, molecule ordering, and ZenCloud scientific sessions.
-  Also covers Data Access, Wallet Credits, and quote-then-confirm rules.
-  Adaptyv, A-Alpha Bio, and my genome are not ready; do not treat them as
-  available. Use when connecting
-  to https://agents.omtx.ai/mcp or the user mentions Om, OMTX, LULA, Discovery,
-  Hub, Diligence, ZenCloud, BoltzGen on Om, BindCraft2 on Om, merging top hits
-  across a multi-job LULA batch, or ordering molecules.
+  scoring, Discovery with AS-MS, Discovery Challenges, Om-RL model
+  evaluation, Diligence, Om Accessible Space, molecule ordering, and ZenCloud
+  scientific sessions. Also covers Data Access, Wallet Credits, and
+  quote-then-confirm rules. Adaptyv, A-Alpha Bio, and my genome are not ready;
+  do not treat them as available. Use when connecting to
+  https://agents.omtx.ai/mcp or the user mentions Om, OMTX, LULA, Discovery,
+  Om-RL, Hub, Diligence, ZenCloud, BoltzGen on Om, BindCraft2 on Om, merging
+  top hits across a multi-job LULA batch, or ordering molecules.
 ---
 
 # Om Discovery
 
 This skill is the customer playbook for hosted Om MCP. Lead with the live
 omtx.ai products: **LULA**, **Discovery**, **Discovery Challenges**,
-**Diligence**, **Om Accessible Space**, **ordering molecules**, and
+**Om-RL**, **Diligence**, **Om Accessible Space**, **ordering molecules**, and
 **ZenCloud**. Do not invent prices, scores, binder labels, or order IDs.
 Call Om tools and report
 what they return.
@@ -90,6 +90,7 @@ Keep these rules for every paid path:
 | LULA | Score a protein against Om Accessible Space, or one SMILES across a protein panel | `lula2_score`, `lula2_proteome_score`, `lula2_residue_map` |
 | Discovery | Same website program: LULA ranks space, Om runs AS-MS, data back in weeks | `discovery_checkout_quote`, `discovery_checkout_order`, `discovery_get` |
 | Discovery Challenges | Submit om_50 molecules for wet-lab validation / payout challenges | `discovery_challenges_list`, `discovery_challenge_validate`, `discovery_challenge_submit` |
+| Om-RL | Score your own model against held-out AS-MS protein rosters and get a graded scorecard | `om_rl_releases_list`, `om_rl_dataset`, `om_rl_evaluate`, `om_rl_receipts` |
 | Order molecules | Ship selected Om Accessible Space hits with Wallet Credits | `molecule_fulfillment_pricing`, `molecule_fulfillment_order` |
 | ZenCloud | Structure, docking, design and other typed scientific workloads on a cataloged image | `zencloud_status` with `action=describe`; quote and confirm before `zencloud(action=start)` |
 | Diligence | Target landscape with citations | `diligence_search`, then gather / deep only if needed |
@@ -740,6 +741,69 @@ report the uncertainty and seek support before another paid attempt.
 **Reply shape:** The actual session and invocation states, quoted and confirmed
 charge outcome, validated authorized results, retention deadline, and any
 scientific limitations. Do not infer successful science from an accepted run.
+
+---
+
+## Case 20 — Evaluate a model on Om-RL
+
+Closed-label AS-MS ranking benchmarks for evaluating your own scoring model
+without exposing ground-truth labels.
+
+**You say**
+
+```text
+List open Om-RL protein releases with their molecule counts, plan requirements,
+and Wallet Credits prices. Download the unlabeled roster for the target I pick,
+upload my ranking file, show me the exact Wallet Credits charge for approval,
+and return the full scorecard once I confirm.
+```
+
+**Tools:** `om_rl_releases_list`, `om_rl_dataset`,
+`artifacts_create_upload_url`, `artifacts_finalize_upload`, `om_rl_evaluate`,
+`om_rl_receipts`, `credits_get`
+
+**Do this**
+
+1. **List releases first.** Call `om_rl_releases_list` to read the live
+   `environment_id`, `release_id`, `molecule_count`, `min_plan_key`, and
+   `price_credits` (1 Wallet Credit = $0.01). Never invent target availability
+   or prices.
+2. **Download the unlabeled roster.** Call `om_rl_dataset` with
+   `environment_id` (or an earlier `release_id`, and optional `since_revision`
+   for incremental changes). It returns `protein_sequence`, `dataset_revision`,
+   and `{pair_id, smiles}` rows with no labels.
+3. **Upload scores for full rosters.** Produce one finite numeric score per
+   downloaded `pair_id` (higher score means stronger predicted binding). For
+   full rosters (thousands of molecules), save a JSON object mapping every
+   `pair_id` to its score (or a two-column `pair_id,score` CSV), upload it via
+   `artifacts_create_upload_url` -> HTTP PUT -> `artifacts_finalize_upload`,
+   and pass `scores_artifact_id`. Small rankings may pass `scores` inline.
+4. **Confirm the price before charging.** Show the release, molecule count,
+   and exact `price_credits` alongside `credits_get`. Wait for explicit user
+   confirmation of that total before calling `om_rl_evaluate` with
+   `accepted_price_credits`.
+5. **Recover safely on retry.** Retrying `om_rl_evaluate` with the exact same
+   release and ranking (inline or via artifact) recovers the original receipt
+   without a second charge. Use `om_rl_receipts` to list your last 20 paid
+   scorecards or fetch one by `receipt_id`.
+
+**How Om-RL scores replicate observations**
+
+- Om-RL **sums** replicate AS-MS observations rather than normalizing them by
+  number of screens. Each molecule's weight in every metric is its number of
+  positive observations: 4 hits in 4 screens counts 4, 2 of 3 counts 2, 1 of 2
+  counts 1, and misses add nothing.
+- **Binary EF1%** equals observation-weighted **EF@1%**: mean positive
+  observations in the top `ceil(N / 100)` ranked molecules divided by the
+  roster-wide mean.
+- **ROC-AUC** credits every pair where the molecule with more positive
+  observations ranks higher, weighted by the difference in positive
+  observations (matching ordinary ROC-AUC when every molecule is 0 or 1).
+- **Average precision** weights each molecule by its positive observations and
+  divides by the best achievable ordering of those weights, so a perfect
+  ranking scores 1.0.
+- Ground-truth labels stay server-side; the response returns aggregate metrics
+  and uncertainties only.
 
 ---
 
