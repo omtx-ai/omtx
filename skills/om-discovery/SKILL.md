@@ -88,7 +88,7 @@ Keep these rules for every paid path:
 | Product | What it is | Start with |
 | --- | --- | --- |
 | LULA | Score a protein against Om Accessible Space, or one SMILES across a protein panel | `lula2_score`, `lula2_proteome_score`, `lula2_residue_map` |
-| Discovery | Same website program: LULA ranks space, Om runs AS-MS, data back in weeks | `discovery_checkout_quote`, `discovery_checkout_order`, `discovery_get` |
+| Discovery | Start Om Discovery Launch through Om or request AS-MS for your exact selection | `discovery_checkout_quote`, `discovery_checkout_order`, `discovery_get` |
 | Discovery Challenges | Submit om_50 molecules for wet-lab validation / payout challenges | `discovery_challenges_list`, `discovery_challenge_validate`, `discovery_challenge_submit` |
 | Om-RL | Score your own model against held-out AS-MS protein rosters and get a graded scorecard | `om_rl_releases_list`, `om_rl_dataset`, `om_rl_evaluate`, `om_rl_receipts` |
 | Order molecules | Ship selected Om Accessible Space hits with Wallet Credits | `molecule_fulfillment_pricing`, `molecule_fulfillment_order` |
@@ -278,29 +278,31 @@ be ready, and rescore with its `derived_model_id`.
 
 ## Case 6 — Submit a Discovery program
 
-Use the checkout tools for a new review. They quote a defined molecule
-selection and destination before the customer commits Wallet Credits.
+For the Om-selected program, look up the fixed Om Discovery Launch package
+in `discovery_assays`. When the package is orderable, call
+`discovery_launch_quote` with the customer's exact construct sequence. Show
+the package scope, Wallet Credits total and expiry. After the customer
+approves, call `discovery_launch_order` with the same sequence, returned
+`quote_fingerprint` and `expires_at`. Keep the same operation key for retries.
+Use the returned order ID with `discovery_get` to follow protein intake and
+assay progress. If this environment has no orderable fixed package, direct
+the customer to [Om Discovery Launch](https://omtx.ai/contact).
+
+For AS-MS on a customer's own selection, use the checkout tools below.
 
 **You say**
 
 ```text
-Quote a Discovery program for this protein: 10 molecules, Small space,
-AS-MS included. Show the selection, validation, and total Wallet Credits.
-Do not place the order until I confirm.
-
-[paste the protein sequence]
+Quote AS-MS for the exact SMILES I selected and the protein sequence I supplied.
+Show the Wallet Credits total so I can review it before ordering.
 ```
 
 **Tools:** `discovery_checkout_quote`, `discovery_checkout_order`,
-`discovery_get`, `credits_get`
+`discovery_get`, `discovery_results`, `credits_get`
 
-**Do this**
-
-1. Choose the requested selection and destination. Use
-   `candidate_source="om_ranked"` with the protein, space and molecule count
-   for Om-ranked candidates. For an explicit customer selection sent to AS-MS,
-   use `candidate_source="customer_selected"` and the exact selected SMILES.
-   Read the current schema for supported assay values and required inputs.
+1. Use `candidate_source="customer_selected"` with the selected SMILES, the
+   matching count, the accessible space, the protein sequence and assay.
+   A customer may select molecules from their own LULA scoring results.
 2. Quote the exact inputs. Show the returned selection, destination, material
    terms, price components and `total_credits`. Preserve `quote_fingerprint`;
    do not reuse remembered prices or substitute a different selection.
@@ -312,13 +314,9 @@ Do not place the order until I confirm.
 4. Use `discovery_get` with the accepted order ID for status. A timeout is an
    unknown outcome; recover the original order before creating another.
 
-`assay_type="none"` on an Om-ranked checkout selects physical delivery and
-requires a confirmed shipping address at order time. Shipping an explicit list
-of already-selected hits uses Molecule Fulfillment (Case 4). AS-MS validation
-data and physical shipment are distinct destinations.
+Read released assay data with `discovery_results` using the order ID.
+For physical delivery of selected molecules, use Molecule Fulfillment (Case 4).
 
-Use `discovery_launch_*` only when explicitly continuing a legacy launch;
-they are not the starting point for a new checkout review.
 
 ---
 
