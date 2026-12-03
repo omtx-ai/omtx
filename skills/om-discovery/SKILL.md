@@ -88,7 +88,7 @@ Keep these rules for every paid path:
 | --- | --- | --- |
 | LULA | Score a protein against Om Accessible Space, or one SMILES across a protein panel | `lula2_score`, `lula2_proteome_score`, `lula2_residue_map` |
 | Om Discovery Launch | Fixed `$6,250` package: start with a protein sequence, get 6,250 LULA-3 molecules tested by AS-MS binary (Om sources protein or you ship ~100 µg BSA-free) | `discovery_assays`, `discovery_launch_quote`, `discovery_launch_order`, `discovery_launch_get` |
-| Discovery (Customer-Selected AS-MS) | Bring your own model and test selected Om Accessible Space molecules by AS-MS binary (`$80`/molecule) | `discovery_checkout_quote`, `discovery_checkout_order`, `discovery_get`, `discovery_results` |
+| Discovery (Customer-Selected AS-MS) | Bring your own model and test selected Om Accessible Space molecules by AS-MS binary (`$80`/molecule) or AS-MS absolute quantification (`$500`/molecule on Small/`om_50`, returning `kd_nm` + `binding_curve_nm_to_percent_bound`) | `discovery_assays`, `discovery_checkout_quote`, `discovery_checkout_order`, `discovery_get`, `discovery_results` |
 | Om-RL | Score your own model against held-out AS-MS protein rosters and get a graded scorecard | `om_rl_releases_list`, `om_rl_dataset`, `om_rl_evaluate`, `om_rl_receipts` |
 | Order molecules | Ship selected Om Accessible Space hits to your US lab (`from $125`/molecule) with Wallet Credits | `molecule_tier_pricing`, `molecule_quote`, `molecule_fulfillment_shipping_addresses`, `molecule_fulfillment_shipping_address_create`, `molecule_fulfillment_order` |
 | ZenCloud | Structure, docking, design and other typed scientific workloads on a cataloged image | `zencloud_status` with `action=describe`; quote and confirm before `zencloud(action=start)` |
@@ -308,8 +308,11 @@ Show the Wallet Credits total so I can review it before ordering.
 `discovery_get`, `discovery_results`, `credits_get`
 
 1. Use `candidate_source="customer_selected"` with the selected SMILES, the
-   matching count, the accessible space, the protein sequence and assay.
-   A customer may select molecules from their own LULA scoring results.
+   matching count, the accessible space, the protein sequence and assay
+   (`as_ms_binary` for single-concentration bind/no-bind at `$80`/molecule on Small,
+   or `as_ms_absolute_quantification` for concentration-series apparent `kd_nm`
+   and `binding_curve_nm_to_percent_bound` at `$500`/molecule on Small; `as_ms_relative_quant`
+   remains coming soon). A customer may select molecules from their own LULA scoring results.
 2. Quote the exact inputs. Show the returned selection, destination, material
    terms, price components and `total_credits`. Preserve `quote_fingerprint`;
    do not reuse remembered prices or substitute a different selection.
