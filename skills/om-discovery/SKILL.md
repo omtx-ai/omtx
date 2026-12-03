@@ -2,36 +2,35 @@
 name: om-discovery
 description: >
   Full playbook for hosted Om MCP. Highlight the live omtx.ai products: LULA
-  scoring, Discovery with AS-MS, Discovery Challenges, Om-RL model
-  evaluation, Diligence, Om Accessible Space, molecule ordering, and ZenCloud
-  scientific sessions. Also covers Data Access, Wallet Credits, and
-  quote-then-confirm rules. Adaptyv, A-Alpha Bio, and my genome are not ready;
-  do not treat them as available. Use when connecting to
-  https://agents.omtx.ai/mcp or the user mentions Om, OMTX, LULA, Discovery,
-  Om-RL, Hub, Diligence, ZenCloud, BoltzGen on Om, BindCraft2 on Om, merging
-  top hits across a multi-job LULA batch, or ordering molecules.
+  scoring, Discovery with AS-MS, Om-RL model evaluation, Diligence, Om
+  Accessible Space, molecule ordering, and ZenCloud scientific sessions. Also
+  covers Vibe video, Wallet Credits, and quote-then-confirm rules. Adaptyv,
+  A-Alpha Bio, and my genome are not ready; do not treat them as available.
+  Use when connecting to https://agents.omtx.ai/mcp or the user mentions Om,
+  OMTX, LULA, Discovery, Om-RL, Diligence, ZenCloud, BoltzGen on Om,
+  BindCraft2 on Om, merging top hits across a multi-job LULA batch, or
+  ordering molecules.
 ---
 
 # Om Discovery
 
 This skill is the customer playbook for hosted Om MCP. Lead with the live
-omtx.ai products: **LULA**, **Discovery**, **Discovery Challenges**,
-**Om-RL**, **Diligence**, **Om Accessible Space**, **ordering molecules**, and
-**ZenCloud**. Do not invent prices, scores, binder labels, or order IDs.
-Call Om tools and report
+omtx.ai products: **LULA**, **Discovery**, **Om-RL**, **Diligence**,
+**Om Accessible Space**, **ordering molecules**, and **ZenCloud**. Do not
+invent prices, scores, binder labels, or order IDs. Call Om tools and report
 what they return.
 
 ## Not ready yet
 
-These tools may appear in the MCP inventory. They are **not customer-available**.
-Do not run them as a live product path:
+These product lines are **not customer-available**. Do not treat them as a live
+product path:
 
 - Adaptyv (`adaptyv_*`)
 - A-Alpha Bio (`aalphabio_*`)
 - my genome (`my_genome_*`)
 
 If the user asks for any of those, say they are coming soon. Offer a live
-omtx.ai path instead: LULA scoring, Discovery, Challenges, Diligence, ZenCloud, or
+omtx.ai path instead: LULA scoring, Discovery, Om-RL, Diligence, ZenCloud, or
 molecule orders.
 
 ## Connect
@@ -90,16 +89,14 @@ Keep these rules for every paid path:
 | LULA | Score a protein against Om Accessible Space, or one SMILES across a protein panel | `lula2_score`, `lula2_proteome_score`, `lula2_residue_map` |
 | Om Discovery Launch | Fixed `$6,250` package: start with a protein sequence, get 6,250 LULA-3 molecules tested by AS-MS binary (Om sources protein or you ship ~100 µg BSA-free) | `discovery_assays`, `discovery_launch_quote`, `discovery_launch_order`, `discovery_launch_get` |
 | Discovery (Customer-Selected AS-MS) | Bring your own model and test selected Om Accessible Space molecules by AS-MS binary (`$80`/molecule) | `discovery_checkout_quote`, `discovery_checkout_order`, `discovery_get`, `discovery_results` |
-| Discovery Challenges | Submit om_50 molecules for wet-lab validation / payout challenges | `discovery_challenges_list`, `discovery_challenge_validate`, `discovery_challenge_submit` |
 | Om-RL | Score your own model against held-out AS-MS protein rosters and get a graded scorecard | `om_rl_releases_list`, `om_rl_dataset`, `om_rl_evaluate`, `om_rl_receipts` |
 | Order molecules | Ship selected Om Accessible Space hits to your US lab (`from $125`/molecule) with Wallet Credits | `molecule_tier_pricing`, `molecule_quote`, `molecule_fulfillment_shipping_addresses`, `molecule_fulfillment_shipping_address_create`, `molecule_fulfillment_order` |
 | ZenCloud | Structure, docking, design and other typed scientific workloads on a cataloged image | `zencloud_status` with `action=describe`; quote and confirm before `zencloud(action=start)` |
 | Diligence | Target landscape with citations | `diligence_search`, then gather / deep only if needed |
 | Accessible Space | Fetch or export Om molecules without scoring | `molecule_accessible_space`, `molecule_accessible_space_export` |
-| Data Access | Account Generated Data binders / non-binders | `datasets_catalog`, `binders_get_ranked_molecules` |
 | Wallet | Credits balance, Pay now and Pay later | `credits_get`, `pricing_get`; `wallet_pay_now_link` or `wallet_pay_later_invoice` after exact approval; `wallet_quote` only if purchasing needs a quote for a PO |
 
-Also live, supporting those products: fine-tune LULA, molecule search/quote, assay fulfillment, artifacts/jobs, vibe video, evidence lookups.
+Also live, supporting those products: fine-tune LULA, molecule quoting, artifacts/jobs, vibe video, evidence lookups.
 
 ## Default order
 
@@ -107,13 +104,11 @@ After Hello World, unless the user names a later step:
 
 1. Score a protein with LULA against Om Accessible Space.
 2. Quote Discovery **or** quote molecule shipment. Wait for confirm.
-3. Diligence if they want target context.
-4. ZenCloud if they want structure, docking, or design on a hit (Cases 7 and 19).
-5. Discovery Challenges if they want to submit om_50 molecules to a live challenge.
-6. Data Access if they already have Generated Data.
-7. ZenCloud if they want a scientific session: describe, quote, and confirm
-   before reserving (Case 19).
-8. If they ask for Adaptyv, A-Alpha Bio, or my genome, say those are not ready.
+3. Evaluate a scoring model on Om-RL if they want closed-label AS-MS benchmarks (Case 20).
+4. Diligence if they want target context.
+5. ZenCloud if they want structure, docking, design, or another typed scientific
+   session: describe, quote, and confirm before reserving (Cases 7 and 19).
+6. If they ask for Adaptyv, A-Alpha Bio, or my genome, say those are not ready.
 
 Protein sequences for scoring and Discovery: methionine-start amino acid
 sequence. Follow the selected tool’s current sequence bounds.
@@ -132,10 +127,10 @@ and list the highest-value things I can do next.
 **Tools:** `om_status`, `credits_get`, `pricing_get`
 
 **Do this:** Call those three. Then highlight the live omtx.ai next steps:
-score a protein with LULA, quote Discovery, order molecules, Discovery
-Challenges, Diligence, or describe available ZenCloud images. Do not
-launch scoring, orders, or reservations yet. Do not offer Adaptyv, A-Alpha
-Bio, or my genome.
+score a protein with LULA, quote Discovery, evaluate a model on Om-RL, order
+molecules, Diligence, or describe available ZenCloud images. Do not launch
+scoring, orders, or reservations yet. Do not offer Adaptyv, A-Alpha Bio, or
+my genome.
 
 ---
 
@@ -340,7 +335,6 @@ molecules, use Molecule Fulfillment (Case 4).
 Hub is retired for new work. Use ZenCloud for new model execution, including
 when an older client still advertises Hub launch tools. Do not submit new
 `hub_*` work or retry an old Hub job to create a replacement attempt.
-`hub_models_catalog` is retained only for read-only migration guidance.
 
 **You say**
 
@@ -389,82 +383,10 @@ strongest evidence with citations.
 `diligence_deep_diligence` only if the first result warrants it.
 Also `diligence_crawl`, `diligence_synthesize_report`,
 `diligence_get_target_diligence_report`, `diligence_gene_keys_list`,
-`rag_search`, `jobs_get_deep_diligence_result`,
-`jobs_get_synthesize_report_result`.
+`jobs_get_deep_diligence_result`, `jobs_get_synthesize_report_result`.
 
 **Do this:** Search first. Stay inside retrieved evidence. If a claim is not
 in the sources, say so. Do not invent citations.
-
----
-
-## Case 9 — Data Access / Generated Data
-
-ML workflows, binder vs non-binder exports for a protein UUID they own.
-
-**You say**
-
-```text
-Show me which Generated Data entries are available in Data Access
-and which ones are most relevant to EGFR-family work.
-```
-
-```text
-Give me molecular binders for this protein UUID and tell me what
-downstream workflow you would run next.
-```
-
-```text
-For this protein UUID, get molecular binders and non-binders and explain
-how you would use them in a ranking or ML workflow.
-```
-
-**Tools:** `datasets_catalog`, `datasets_generated_protein_uuids`,
-`binders_get_ranked_molecules`, `binders_get_shards`, `binders_urls`
-
-**Do this:** These tools return signed export URLs or bounded ranked rows for
-account-owned Generated Data, not a public dump of Om space. If the account
-has no qualifying data, say that. Offer LULA scoring or Discovery as the path
-to generate data.
-
----
-
-## Case 10 — Discovery Challenges (Open Pipeline)
-
-Submit eligible Om molecules for experimental validation. User keeps Result
-Data. Payouts follow the live challenge terms.
-
-**You say**
-
-```text
-List open Discovery Challenges. Validate these om_50 SMILES against the
-STAT6 challenge, then quote/submit only after I confirm.
-```
-
-**Tools:** `discovery_challenges_list`, `discovery_challenge_get`,
-`discovery_challenge_validate`, `discovery_challenge_submit`,
-`discovery_challenge_submissions_list`, `discovery_challenge_result_get`
-
-**Do this:** List/get the challenge. Validate SMILES first. Submit only after
-they confirm the Wallet Credits cost and any required license flags. Report
-live terms from the challenge tool, not remembered payout copy.
-
----
-
-## Case 11 — Assay fulfillment
-
-Om-run assays on selected molecules, quoted in Wallet Credits.
-
-**You say**
-
-```text
-Quote assay fulfillment for these molecules and this assay. Do not order
-until I confirm the Wallet Credits total.
-```
-
-**Tools:** `assay_fulfillment_quote`, `assay_fulfillment_order`,
-`assay_fulfillment_order_status`, `assay_fulfillment_orders`
-
-**Do this:** Quote, show the total from the tool, order only after confirm.
 
 ---
 
@@ -474,43 +396,26 @@ If the user asks for Adaptyv, A-Alpha Bio, or my genome:
 
 - Say that product is not ready yet / coming soon.
 - Do not call `adaptyv_*`, `aalphabio_*`, or `my_genome_*`.
-- Offer a live omtx.ai path: LULA, Discovery, Challenges, Diligence, ZenCloud, or
+- Offer a live omtx.ai path: LULA, Discovery, Om-RL, Diligence, ZenCloud, or
   molecule orders.
 
 ---
 
-## Case 12 — Search or quote a molecule
+## Case 12 — Quote selected Om Accessible Space molecules
 
 **You say**
 
 ```text
-Search Om for this SMILES or identifier and quote it if it is orderable.
+Quote these Om Accessible Space molecules for shipment to my US lab.
 Do not place an order until I confirm.
 ```
 
-**Tools:** `molecule_search`, `molecule_quote`, then fulfillment tools from
-Case 4 if they want to ship.
+**Tools:** `molecule_accessible_space`, `molecule_quote`, then fulfillment
+tools from Case 4 if they want to ship.
 
-**Do this:** Search/quote. Fulfillment order only after they confirm the
-Wallet Credits total and shipping address.
-
----
-
-## Case 13 — Order Generated Data
-
-**You say**
-
-```text
-Order Generated Data for this protein. Show the quote and wait for my
-confirm before placing it.
-```
-
-**Tools:** `data_generation_order`, `credits_get`, then Data Access (Case 9)
-after data exists.
-
-**Do this:** Use the tool output for price and status. Order only after they
-confirm the live total. This is not the same as Discovery Launch or shipping
-physical molecules.
+**Do this:** Fetch or verify the rows from Om Accessible Space and quote them.
+Place a fulfillment order only after they confirm the Wallet Credits total and
+shipping address.
 
 ---
 
@@ -652,9 +557,9 @@ Typical customer loop in one chat:
 3. Score the protein (Case 1).
 4. Optional residue map and a quoted ZenCloud prediction on the top hit
    (Cases 1, 7 and 19).
-5. Quote Discovery **or** quote molecule shipment (Cases 6 or 4).
-6. Wait for confirm. Then order.
-7. Optional Data Access later if Generated Data exists (Case 9).
+5. Quote Discovery **or** quote molecule shipment (Cases 6 or 4), or evaluate a
+   scoring model on Om-RL (Case 20).
+6. Wait for confirm. Then order or evaluate.
 
 Keep outputs in context. Do not restart from scratch unless the user changes
 the target.
