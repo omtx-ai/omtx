@@ -88,10 +88,11 @@ Keep these rules for every paid path:
 | Product | What it is | Start with |
 | --- | --- | --- |
 | LULA | Score a protein against Om Accessible Space, or one SMILES across a protein panel | `lula2_score`, `lula2_proteome_score`, `lula2_residue_map` |
-| Discovery | Start Om Discovery Launch through Om or request AS-MS for your exact selection | `discovery_checkout_quote`, `discovery_checkout_order`, `discovery_get` |
+| Om Discovery Launch | Fixed `$6,250` package: start with a protein sequence, get 6,250 LULA-3 molecules tested by AS-MS binary (Om sources protein or you ship ~100 µg BSA-free) | `discovery_assays`, `discovery_launch_quote`, `discovery_launch_order`, `discovery_launch_get` |
+| Discovery (Customer-Selected AS-MS) | Bring your own model and test selected Om Accessible Space molecules by AS-MS binary (`$80`/molecule) | `discovery_checkout_quote`, `discovery_checkout_order`, `discovery_get`, `discovery_results` |
 | Discovery Challenges | Submit om_50 molecules for wet-lab validation / payout challenges | `discovery_challenges_list`, `discovery_challenge_validate`, `discovery_challenge_submit` |
 | Om-RL | Score your own model against held-out AS-MS protein rosters and get a graded scorecard | `om_rl_releases_list`, `om_rl_dataset`, `om_rl_evaluate`, `om_rl_receipts` |
-| Order molecules | Ship selected Om Accessible Space hits with Wallet Credits | `molecule_fulfillment_pricing`, `molecule_fulfillment_order` |
+| Order molecules | Ship selected Om Accessible Space hits to your US lab (`from $125`/molecule) with Wallet Credits | `molecule_tier_pricing`, `molecule_quote`, `molecule_fulfillment_shipping_addresses`, `molecule_fulfillment_shipping_address_create`, `molecule_fulfillment_order` |
 | ZenCloud | Structure, docking, design and other typed scientific workloads on a cataloged image | `zencloud_status` with `action=describe`; quote and confirm before `zencloud(action=start)` |
 | Diligence | Target landscape with citations | `diligence_search`, then gather / deep only if needed |
 | Accessible Space | Fetch or export Om molecules without scoring | `molecule_accessible_space`, `molecule_accessible_space_export` |
@@ -234,16 +235,23 @@ Quote Molecule Fulfillment, then wait for my confirm before placing a
 Wallet Credits order to ship those molecules.
 ```
 
-**Tools:** `molecule_fulfillment_pricing`,
-`molecule_fulfillment_shipping_addresses`, `molecule_fulfillment_order`,
+**Tools:** `molecule_tier_pricing`, `molecule_quote`,
+`molecule_fulfillment_shipping_addresses`,
+`molecule_fulfillment_shipping_address_create`, `molecule_fulfillment_order`,
 `molecule_fulfillment_order_status`
 
 **Do this**
 
-1. Quote the selected rows. Show the Wallet Credits total from the tool.
-2. Get a shipping address via `molecule_fulfillment_shipping_addresses`.
+1. Quote the selected rows with `molecule_quote` (preserving each row's
+   `source_metadata`). Show the Wallet Credits total from the tool.
+2. Check saved addresses via `molecule_fulfillment_shipping_addresses`. If
+   `count == 0`, ask the customer for their US delivery details (recipient
+   name, street address, city, state, postal code, phone) and save it with
+   `molecule_fulfillment_shipping_address_create` (never invent an address), or
+   direct them to `https://www.omtx.ai` (Account menu -> Shipping Addresses).
+   For international delivery, direct them to `support@omtx.ai`.
 3. Call `molecule_fulfillment_order` only after they confirm the total **and**
-   a shipping address.
+   the exact shipping address.
 4. Physical molecules are a separate order from Discovery AS-MS data.
 
 ---
@@ -279,16 +287,20 @@ be ready, and rescore with its `derived_model_id`.
 ## Case 6 — Submit a Discovery program
 
 For the Om-selected program, look up the fixed Om Discovery Launch package
-in `discovery_assays`. When the package is orderable, call
-`discovery_launch_quote` with the customer's exact construct sequence. Show
-the package scope, Wallet Credits total and expiry. After the customer
-approves, call `discovery_launch_order` with the same sequence, returned
-`quote_fingerprint` and `expires_at`. Keep the same operation key for retries.
-Use the returned order ID with `discovery_get` to follow protein intake and
-assay progress. If this environment has no orderable fixed package, direct
-the customer to [Om Discovery Launch](https://omtx.ai/contact).
+in `discovery_assays` (`$6,250`, 6,250 LULA-3 molecules, AS-MS binary). When
+the package is orderable, call `discovery_launch_quote` with the customer's
+exact construct sequence. Show the package scope, Wallet Credits total and
+expiry. After the customer approves, call `discovery_launch_order` with the
+same sequence, returned `quote_fingerprint` and `expires_at`. Keep the same
+operation key for retries. After ordering, Om emails the customer directly to
+confirm an Om-sourced protein preparation or coordinate receiving ~100 µg of
+customer-supplied BSA-free protein. Use the returned order ID with
+`discovery_get` (or `discovery_launch_get`) to follow protein intake and assay
+progress; Om also emails the customer when results publish. If this environment
+has no orderable fixed package, direct the customer to
+[Om Discovery Launch](https://omtx.ai/contact).
 
-For AS-MS on a customer's own selection, use the checkout tools below.
+For AS-MS on a customer's own selection (`$80`/molecule), use the checkout tools below.
 
 **You say**
 
@@ -314,8 +326,11 @@ Show the Wallet Credits total so I can review it before ordering.
 4. Use `discovery_get` with the accepted order ID for status. A timeout is an
    unknown outcome; recover the original order before creating another.
 
-Read released assay data with `discovery_results` using the order ID.
-For physical delivery of selected molecules, use Molecule Fulfillment (Case 4).
+Read released assay data with `discovery_results` and `discovery_result_files`
+using the order ID (Om also emails the customer when results publish). After
+ordering, Om emails the customer to confirm an Om-sourced protein preparation
+or coordinate customer-supplied protein. For physical delivery of selected
+molecules, use Molecule Fulfillment (Case 4).
 
 
 ---
@@ -816,3 +831,12 @@ and return the full scorecard once I confirm.
   `wallet_pay_later_invoice`) are still missing after one reconnect, the user
   can add credits on omtx.ai: Billing & Plans in the account menu, then Add
   Wallet Credits.
+
+## Support and contact
+
+- **General, order, scientific, shipping, or technical issues:** email
+  `support@omtx.ai` with your `order_number`, `job_id`, `session_id`, or
+  `request_id`.
+- **Billing, quotes, POs, and invoices:** email `finance@omtx.ai`.
+- **Account settings, Legal Terms, Shipping Addresses, and Connected Apps:**
+  `https://www.omtx.ai` (Account menu).
