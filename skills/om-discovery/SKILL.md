@@ -710,13 +710,12 @@ and return the full scorecard once I confirm.
 
 **How Om-RL scores replicate observations**
 
-- Om-RL **sums** replicate AS-MS observations rather than normalizing them by
-  number of screens. Each molecule's weight in every metric is its number of
-  positive observations: 4 hits in 4 screens counts 4, 2 of 3 counts 2, 1 of 2
-  counts 1, and misses add nothing.
-- **Binary EF1%** equals observation-weighted **EF@1%**: mean positive
-  observations in the top `ceil(N / 100)` ranked molecules divided by the
-  roster-wide mean.
+- Rank each molecule once. Its weight is the sum of its positive AS-MS
+  observations. For example, calls of 1, 0, and 1 give a weight of 2.
+- **EF1%** divides the mean weight in the top 1% of evaluated molecules
+  (rounded up to a whole molecule) by the mean weight across all evaluated
+  molecules. Report the saved value as **EF1%** for both new and historical
+  receipts.
 - **ROC-AUC** credits every pair where the molecule with more positive
   observations ranks higher, weighted by the difference in positive
   observations (matching ordinary ROC-AUC when every molecule is 0 or 1).
