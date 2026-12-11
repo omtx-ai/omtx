@@ -8,8 +8,7 @@ description: >
   A-Alpha Bio, and my genome are not ready; do not treat them as available.
   Use when connecting to https://agents.omtx.ai/mcp or the user mentions Om,
   OMTX, LULA, Discovery, Om-RL, Diligence, ZenCloud, BoltzGen on Om,
-  BindCraft2 on Om, merging top hits across a multi-job LULA batch, or
-  ordering molecules.
+  merging top hits across a multi-job LULA batch, or ordering molecules.
 ---
 
 # Om Discovery
@@ -87,9 +86,9 @@ Keep these rules for every paid path:
 | Product | What it is | Start with |
 | --- | --- | --- |
 | LULA | Score a protein against Om Accessible Space, or one SMILES across a protein panel | `lula2_score`, `lula2_proteome_score`, `lula2_residue_map` |
-| Om Discovery Launch | Fixed `$6,250` package: start with a protein sequence, get 6,250 LULA-3 molecules tested by AS-MS binary (Om sources protein or you ship ~100 µg BSA-free) | `discovery_assays`, `discovery_launch_quote`, `discovery_launch_order`, `discovery_launch_get` |
-| Discovery (Customer-Selected AS-MS) | Bring your own model and test selected Om Accessible Space molecules by AS-MS binary (`$80`/molecule) | `discovery_checkout_quote`, `discovery_checkout_order`, `discovery_get`, `discovery_results` |
-| Om-RL | Score your own model against held-out AS-MS protein rosters and get a graded scorecard | `om_rl_releases_list`, `om_rl_dataset`, `om_rl_evaluate`, `om_rl_receipts` |
+| Om Discovery Launch | Fixed `$6,250` package: start with a protein sequence, get 6,250 LULA-3 molecules tested by AS-MS binary (Om sources protein by default, or register ~100 µg BSA-free customer protein upfront or post-order) | `discovery_assays`, `discovery_launch_quote`, `discovery_launch_order`, `discovery_register_customer_protein`, `discovery_launch_get` |
+| Discovery (Customer-Selected AS-MS) | Bring your own model and test selected Om Accessible Space molecules by AS-MS binary (`$80`/molecule) or AS-MS absolute quantification (`$500`/molecule on Small/`om_50`, returning `kd_nm` + `binding_curve_nm_to_percent_bound`) | `discovery_assays`, `discovery_checkout_quote`, `discovery_checkout_order`, `discovery_register_customer_protein`, `discovery_get`, `discovery_results` |
+| Om-RL | Score your own model against held-out protein rosters across Relative Affinity (`as_ms_binary`), Absolute Affinity (`patent`, `as_ms_absolute_quantification`), Cellular Absolute Activity (`patent_cellular_activity`), and Cellular Absolute Targeted Degradation (`patent_cellular_degradation`) | `om_rl_releases_list`, `om_rl_dataset`, `om_rl_evaluate`, `om_rl_receipts` |
 | Order molecules | Ship selected Om Accessible Space hits to your US lab (`from $125`/molecule) with Wallet Credits | `molecule_tier_pricing`, `molecule_quote`, `molecule_fulfillment_shipping_addresses`, `molecule_fulfillment_shipping_address_create`, `molecule_fulfillment_order` |
 | ZenCloud | Structure, docking, design and other typed scientific workloads on a cataloged image | `zencloud_status` with `action=describe`; quote and confirm before `zencloud(action=start)` |
 | Diligence | Target landscape with citations | `diligence_search`, then gather / deep only if needed |
@@ -104,7 +103,7 @@ After Hello World, unless the user names a later step:
 
 1. Score a protein with LULA against Om Accessible Space.
 2. Quote Discovery **or** quote molecule shipment. Wait for confirm.
-3. Evaluate a scoring model on Om-RL if they want closed-label AS-MS benchmarks (Case 20).
+3. Evaluate a scoring model on Om-RL if they want closed-label Relative Affinity, Absolute Affinity, Cellular Absolute Activity, or Cellular Absolute Targeted Degradation benchmarks (Case 20).
 4. Diligence if they want target context.
 5. ZenCloud if they want structure, docking, design, or another typed scientific
    session: describe, quote, and confirm before reserving (Cases 7 and 19).
@@ -287,12 +286,24 @@ the package is orderable, call `discovery_launch_quote` with the customer's
 exact construct sequence. Show the package scope, Wallet Credits total and
 expiry. After the customer approves, call `discovery_launch_order` with the
 same sequence, returned `quote_fingerprint` and `expires_at`. Keep the same
-operation key for retries. After ordering, Om emails the customer directly to
-confirm an Om-sourced protein preparation or coordinate receiving ~100 µg of
-customer-supplied BSA-free protein. Use the returned order ID with
-`discovery_get` (or `discovery_launch_get`) to follow protein intake and assay
-progress; Om also emails the customer when results publish. If this environment
-has no orderable fixed package, direct the customer to
+operation key for retries. By default (`customer_supplied_protein=False`), Om
+automatically sources a matched protein preparation for your sequence and
+displays the sourced construct on your order (`discovery_get` /
+`discovery_results`) — ordinary customers only need to provide
+`protein_sequence`. If the customer wants to ship ~100 µg of their own
+BSA-free protein instead, they must provide all customer-material details
+(`protein_sequence`, `molecular_weight_kda`, `concentration_mg_ml` or
+`concentration_um`, and complete BSA-free `buffer_composition`) either upfront
+with `customer_supplied_protein=True` on `discovery_launch_quote` and
+`discovery_launch_order`, or afterward tied to their booked order via
+`discovery_register_customer_protein(order_id=..., ...)` — both return
+`protein_shipment` with their minted blind `OM-<id>` vial label and overnight
+dry-ice receiving address (never put target names on tubes). For Om Discovery Launch, `discovery_results` returns
+only identified binders (non-binder library SMILES stay private while aggregate
+screened/binder/non-binder counts appear in `results_summary`). Use the returned
+order ID with `discovery_get` (or `discovery_launch_get`) to follow protein
+intake and assay progress; Om also emails the customer when results publish. If
+this environment has no orderable fixed package, direct the customer to
 [Om Discovery Launch](https://omtx.ai/contact).
 
 For AS-MS on a customer's own selection (`$80`/molecule), use the checkout tools below.
@@ -305,11 +316,14 @@ Show the Wallet Credits total so I can review it before ordering.
 ```
 
 **Tools:** `discovery_checkout_quote`, `discovery_checkout_order`,
-`discovery_get`, `discovery_results`, `credits_get`
+`discovery_register_customer_protein`, `discovery_get`, `discovery_results`, `credits_get`
 
 1. Use `candidate_source="customer_selected"` with the selected SMILES, the
-   matching count, the accessible space, the protein sequence and assay.
-   A customer may select molecules from their own LULA scoring results.
+   matching count, the accessible space, the protein sequence and assay
+   (`as_ms_binary` for single-concentration bind/no-bind at `$80`/molecule on Small,
+   or `as_ms_absolute_quantification` for concentration-series apparent `kd_nm`
+   and `binding_curve_nm_to_percent_bound` at `$500`/molecule on Small; `as_ms_relative_quant`
+   remains coming soon). A customer may select molecules from their own LULA scoring results.
 2. Quote the exact inputs. Show the returned selection, destination, material
    terms, price components and `total_credits`. Preserve `quote_fingerprint`;
    do not reuse remembered prices or substitute a different selection.
@@ -321,11 +335,19 @@ Show the Wallet Credits total so I can review it before ordering.
 4. Use `discovery_get` with the accepted order ID for status. A timeout is an
    unknown outcome; recover the original order before creating another.
 
-Read released assay data with `discovery_results` and `discovery_result_files`
-using the order ID (Om also emails the customer when results publish). After
-ordering, Om emails the customer to confirm an Om-sourced protein preparation
-or coordinate customer-supplied protein. For physical delivery of selected
-molecules, use Molecule Fulfillment (Case 4).
+Read released assay data with `discovery_results` using the order ID (for
+customer-selected AS-MS orders, `discovery_results` always returns every
+molecule you selected, both binders and non-binders; Om also emails the customer
+when results publish). By default (`customer_supplied_protein=False`), Om automatically sources a
+matched protein preparation for your sequence and shows the sourced construct on
+your order (`discovery_get`). To ship ~100 µg of customer-supplied BSA-free
+protein instead, set `customer_supplied_protein=True` with
+`molecular_weight_kda`, `concentration_mg_ml` (or `concentration_um`), and
+complete BSA-free `buffer_composition` on `discovery_checkout_quote` and
+`discovery_checkout_order` (or register afterward against your `order_id` with
+`discovery_register_customer_protein`) to receive your blind `OM-<id>` vial
+label and overnight dry-ice shipping address in `protein_shipment`. For physical delivery of selected molecules, use
+Molecule Fulfillment (Case 4).
 
 
 ---
@@ -350,9 +372,9 @@ the selected image requires files. Follow the complete workflow in Case 19.
 
 **Do this:** Describe the catalog, then the selected image. Obtain its current
 applications, parameters and file contract; do not reuse a Hub request body.
-For former Hub BindCraft work, inspect the ZenCloud `bindcraft2` image and its
-linked guidance. A former Hub model name does not prove a ZenCloud image is
-available. If it is absent, report that limitation without falling back to Hub.
+A former Hub model name does not prove a ZenCloud image is available. If it is
+absent, report that limitation without falling back to Hub (for de novo protein
+binder design, check active images such as BoltzGen, ProteoCraft, or RFdiffusion).
 
 For an existing Hub job, retain its job ID and use the historical status,
 export and authorized artifact readers in Case 14. Preserve the original
@@ -582,13 +604,6 @@ and `run`.
 Use `artifacts_upload_bytes` for required file inputs and `credits_get` for
 the current balance. There is no separate quote, stop, or extend action.
 
-Before quoting a BindCraft2 design, or handling its controls, memory failures,
-results or continuation, read
-[references/zencloud-bindcraft2.md](references/zencloud-bindcraft2.md).
-It covers total target-plus-binder size, bounded OOM recovery and reviewed
-cropping, and distinguishes functional tests from binder discovery. Observed
-execution sizes are not guaranteed capacity limits or proof of accepted designs.
-
 For BoltzGen on rented compute, read
 [references/boltzgen/zencloud-boltzgen.md](references/boltzgen/zencloud-boltzgen.md).
 It includes three vetted starting examples, complete run templates and input
@@ -664,16 +679,20 @@ scientific limitations. Do not infer successful science from an accepted run.
 
 ## Case 20 — Evaluate a model on Om-RL
 
-Closed-label AS-MS ranking benchmarks for evaluating your own scoring model
-without exposing ground-truth labels.
+Closed-label benchmarks across four live tracks — **Relative Affinity**
+(`as_ms_binary`), **Absolute Affinity** (`patent` biochemical Kd/Ki/IC50 and
+`as_ms_absolute_quantification`), **Cellular Absolute Activity**
+(`patent_cellular_activity` target cellular pIC50/pEC50), and **Cellular
+Absolute Targeted Degradation** (`patent_cellular_degradation` pDC50) — without
+exposing ground-truth labels.
 
 **You say**
 
 ```text
-List open Om-RL protein releases with their molecule counts, plan requirements,
-and Wallet Credits prices. Download the unlabeled roster for the target I pick,
-upload my ranking file, show me the exact Wallet Credits charge for approval,
-and return the full scorecard once I confirm.
+Search open Om-RL protein releases (or page through them), showing molecule
+counts, assay types, plan requirements, and Wallet Credits prices. Download the
+unlabeled roster for the target I pick, upload my predictions, show me the exact
+Wallet Credits charge for approval, and return the full scorecard once I confirm.
 ```
 
 **Tools:** `om_rl_releases_list`, `om_rl_dataset`,
@@ -682,37 +701,49 @@ and return the full scorecard once I confirm.
 
 **Do this**
 
-1. **List releases first.** Call `om_rl_releases_list` to read the live
+1. **Search or page releases first.** Call `om_rl_releases_list` using
+   `assay_type`, `protein` (matches the gene plus its clinical point mutants,
+   e.g. `"KRAS"` returns WT `KRAS` and `KRAS G12D/G12V/G12C`), or `search`
+   (case-insensitive substring across protein, `target_slug`, and
+   construct/UniProt accession), or page the full 400+ catalog with `limit=50`
+   and `offset` (following `next_offset` until `null`). Read the live
    `environment_id`, `release_id`, `molecule_count`, `min_plan_key`, and
    `price_credits` (1 Wallet Credit = $0.01). Never invent target availability
    or prices.
 2. **Download the unlabeled roster.** Call `om_rl_dataset` with
    `environment_id` (or an earlier `release_id`, and optional `since_revision`
    for incremental changes). It returns `protein_sequence`, `dataset_revision`,
-   and `{pair_id, smiles}` rows with no labels.
+   `total_molecules`, and `{pair_id, smiles}` rows with no labels. On MCP
+   clients that truncate large tool outputs, pass `molecule_limit=200` and
+   follow `next_molecule_offset` until `null` to assemble all `total_molecules`
+   rows before scoring.
 3. **Upload scores for full rosters.** Produce one finite numeric score per
-   downloaded `pair_id` (higher score means stronger predicted binding). For
-   full rosters (thousands of molecules), save a JSON object mapping every
-   `pair_id` to its score (or a two-column `pair_id,score` CSV), upload it via
+   downloaded `pair_id` across all `total_molecules` (higher score means
+   stronger predicted binding). For full rosters (hundreds to thousands of
+   molecules), save a JSON object mapping every `pair_id` to its score (or a
+   two-column `pair_id,score` CSV), upload it via
    `artifacts_create_upload_url` -> HTTP PUT -> `artifacts_finalize_upload`,
    and pass `scores_artifact_id`. Small rankings may pass `scores` inline.
 4. **Confirm the price before charging.** Show the release, molecule count,
    and exact `price_credits` alongside `credits_get`. Wait for explicit user
    confirmation of that total before calling `om_rl_evaluate` with
-   `accepted_price_credits`.
-5. **Recover safely on retry.** Retrying `om_rl_evaluate` with the exact same
-   release and ranking (inline or via artifact) recovers the original receipt
-   without a second charge. Use `om_rl_receipts` to list your last 20 paid
-   scorecards or fetch one by `receipt_id`.
+   `accepted_price_credits`. When benchmarking across many targets, respect any
+   `retry_after_seconds` rate-limit backoff returned by the Gateway.
+5. **Recover safely and browse history.** Retrying `om_rl_evaluate` with the
+   exact same release and ranking (inline or via artifact) recovers the original
+   receipt without a second charge. Use `om_rl_receipts` to fetch a specific
+   `receipt_id`, filter by `environment_id` or `target_slug`, or page past 20
+   scorecards with `limit` (up to `100`) and `offset` (`next_offset`).
 
-**How Om-RL scores replicate observations**
+**How Om-RL scores Relative Affinity (`as-ms-binary-classifier/v2`)**
 
-- Rank each molecule once. Its weight is the sum of its positive AS-MS
-  observations. For example, calls of 1, 0, and 1 give a weight of 2.
-- **EF1%** divides the mean weight in the top 1% of evaluated molecules
-  (rounded up to a whole molecule) by the mean weight across all evaluated
-  molecules. Report the saved value as **EF1%** for both new and historical
-  receipts.
+- Rank each molecule once (higher score means more likely binder). Its weight is
+  the sum of its positive AS-MS observations across screens (for example, calls
+  of 1, 0, and 1 give a weight of 2; 4 hits in 4 screens counts 4; misses add
+  nothing).
+- **EF1%** divides the mean weight in the top `ceil(N / 100)` ranked molecules
+  by the mean weight across all evaluated molecules. Report the saved value as
+  **EF1%** for both new and historical receipts.
 - **ROC-AUC** credits every pair where the molecule with more positive
   observations ranks higher, weighted by the difference in positive
   observations (matching ordinary ROC-AUC when every molecule is 0 or 1).
@@ -721,6 +752,24 @@ and return the full scorecard once I confirm.
   ranking scores 1.0.
 - Ground-truth labels stay server-side; the response returns aggregate metrics
   and uncertainties only.
+
+**How Om-RL scores Absolute Affinity, Cellular Absolute Activity, and Cellular Absolute Targeted Degradation (`affinity-regression/v1`)**
+
+- Check `evaluator_version` / `task_type` on `om_rl_releases_list`. When
+  `evaluator_version` is `affinity-regression/v1` (`task_type="affinity_regression"`,
+  covering `patent` biochemical affinity, `patent_cellular_activity` cellular pIC50/pEC50,
+  `patent_cellular_degradation` cellular pDC50, and `as_ms_absolute_quantification`),
+  submit one predicted **`pActivity = 9 - log10(nM)`** per downloaded `pair_id`
+  (for example `6.0` = `1 µM`, `9.0` = `1 nM`; higher means stronger binding).
+- Scoring uses **exact-first median + one-sided censored bounds** without
+  dropping censored observations: molecules with exact `=` measurements use
+  their median `pActivity` (two-sided error); ceiling-only (`<`/`<=`) and
+  floor-only (`>`/`>=`) molecules incur zero error on the satisfied side of the
+  bound.
+- Scorecards return full-roster `c_index`, `censored_rmse`, `censored_mae`,
+  `within_0_5_log`, `within_1_0_log`, and exact-subset `spearman`,
+  `kendall_tau`, `pearson`, `rmse`, `mae`, `r2` (each with bootstrap `ci95`,
+  `null_median`, and permutation `perm_p`).
 
 ---
 

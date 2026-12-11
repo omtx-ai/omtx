@@ -1,7 +1,7 @@
 {
   "name": "om-discovery",
-  "description": "Hosted Om MCP plus the Om Discovery playbook for LULA, Discovery, Discovery Challenges, Diligence, Accessible Space, molecule orders, and ZenCloud scientific sessions.",
-  "version": "0.3.11",
+  "description": "Hosted Om MCP plus the Om Discovery playbook for LULA, Discovery, Om-RL, Diligence, Accessible Space, molecule orders, and ZenCloud scientific sessions.",
+  "version": "0.3.12",
   "author": {
     "name": "Om Therapeutics",
     "email": "support@omtx.ai",
