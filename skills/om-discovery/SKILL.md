@@ -525,12 +525,14 @@ they can issue a PO. Make the quote, then ask me before creating the invoice.
 **Do this:**
 
 - Show the live balance. Amounts are US dollars, and 1 Wallet Credit = $0.01.
-  Never guess an amount.
+  New Wallet funding and procurement quotes start at $10.00 (1,000 credits).
+  Never guess an amount or round it up. For a smaller request, explain the
+  minimum and ask how much to add. Keep the original amount on retries.
 - Pay now is a checkout link the user pays in their own browser. It has a
   per-payment card limit; above it, use Pay later. Do not suggest forwarding
   the link. If someone else will pay, use Pay later.
-- Pay later is a bank-transfer invoice for any amount from $1.00, with an
-  optional PO. Ask for the purchaser's institution, billing email and address.
+- Pay later is a bank-transfer invoice with an optional PO. Ask for the
+  purchaser's institution, billing email and address.
   Never invent them or use the signed-in user instead. Credits still go to the
   signed-in Om account. Om emails the invoice to the account's own address, so
   give the user the returned invoice link for their accounts payable team.

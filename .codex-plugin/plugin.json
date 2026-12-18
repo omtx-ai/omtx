@@ -1,6 +1,6 @@
 {
   "name": "om-discovery",
-  "version": "0.3.12",
+  "version": "0.3.13",
   "description": "Hosted Om MCP plus the Om Discovery playbook for LULA, Discovery, Om-RL, Diligence, Accessible Space, molecule orders, and ZenCloud scientific sessions.",
   "author": {
     "name": "Om Therapeutics",
