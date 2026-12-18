@@ -152,7 +152,11 @@ Also map hotspot residues for the top hit with lula2_residue_map.
 
 **Do this**
 
-1. Require a methionine-start sequence. If missing, ask for it.
+1. Require a methionine-start sequence for full-length scoring and Discovery; for
+   multi-domain or disordered targets, or to counter-screen promiscuous hits by
+   within-protein rank, follow
+   [references/lula-ranking-workflow.md](references/lula-ranking-workflow.md)
+   (derived domain segments do not need an N-terminal methionine for `lula2_score`).
 2. `lula2_score` with `source=om`. Use the named Accessible Space tier.
    Default **Small** if they do not name a tier. Use LULA-1 (`lula1_score`)
    only if they ask for LULA-1.
