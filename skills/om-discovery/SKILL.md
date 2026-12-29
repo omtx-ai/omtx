@@ -302,11 +302,14 @@ with `customer_supplied_protein=True` on `discovery_launch_quote` and
 `discovery_launch_order`, or afterward tied to their booked order via
 `discovery_register_customer_protein(order_id=..., ...)` — both return
 `protein_shipment` with their minted blind `OM-<id>` vial label and overnight
-dry-ice receiving address (never put target names on tubes). For Om Discovery Launch, `discovery_results` returns
-only identified binders (non-binder library SMILES stay private while aggregate
-screened/binder/non-binder counts appear in `results_summary`). Use the returned
-order ID with `discovery_get` (or `discovery_launch_get`) to follow protein
-intake and assay progress; Om also emails the customer when results publish. If
+dry-ice receiving address (never put target names on tubes).
+
+For Om Discovery Launch, use `discovery_get` or `discovery_launch_get` to follow
+the order. After publication, page through `discovery_results` for the owner's
+reviewed binders and non-binders, including their structures. Use
+`discovery_result_files` for available downloads. Compare both counts with
+`results_summary`. Report gaps explicitly. Never infer a non-binder from a
+missing or inconclusive result, or describe a primary hit as confirmed. If
 this environment has no orderable fixed package, direct the customer to
 [Om Discovery Launch](https://omtx.ai/contact).
 
