@@ -8,8 +8,7 @@ description: >
   A-Alpha Bio, and my genome are not ready; do not treat them as available.
   Use when connecting to https://agents.omtx.ai/mcp or the user mentions Om,
   OMTX, LULA, Discovery, Om-RL, Diligence, ZenCloud, BoltzGen on Om,
-  BindCraft2 on Om, merging top hits across a multi-job LULA batch, or
-  ordering molecules.
+  merging top hits across a multi-job LULA batch, or ordering molecules.
 ---
 
 # Om Discovery
@@ -153,7 +152,11 @@ Also map hotspot residues for the top hit with lula2_residue_map.
 
 **Do this**
 
-1. Require a methionine-start sequence. If missing, ask for it.
+1. Require a methionine-start sequence for full-length scoring and Discovery; for
+   multi-domain or disordered targets, or to counter-screen promiscuous hits by
+   within-protein rank, follow
+   [references/lula-ranking-workflow.md](references/lula-ranking-workflow.md)
+   (derived domain segments do not need an N-terminal methionine for `lula2_score`).
 2. `lula2_score` with `source=om`. Use the named Accessible Space tier.
    Default **Small** if they do not name a tier. Use LULA-1 (`lula1_score`)
    only if they ask for LULA-1.
@@ -373,9 +376,9 @@ the selected image requires files. Follow the complete workflow in Case 19.
 
 **Do this:** Describe the catalog, then the selected image. Obtain its current
 applications, parameters and file contract; do not reuse a Hub request body.
-For former Hub BindCraft work, inspect the ZenCloud `bindcraft2` image and its
-linked guidance. A former Hub model name does not prove a ZenCloud image is
-available. If it is absent, report that limitation without falling back to Hub.
+A former Hub model name does not prove a ZenCloud image is available. If it is
+absent, report that limitation without falling back to Hub (for de novo protein
+binder design, check active images such as BoltzGen, ProteoCraft, or RFdiffusion).
 
 For an existing Hub job, retain its job ID and use the historical status,
 export and authorized artifact readers in Case 14. Preserve the original
@@ -606,13 +609,6 @@ confirmation before reserving, then run it and validate the returned files.
 and `run`.
 Use `artifacts_upload_bytes` for required file inputs and `credits_get` for
 the current balance. There is no separate quote, stop, or extend action.
-
-Before quoting a BindCraft2 design, or handling its controls, memory failures,
-results or continuation, read
-[references/zencloud-bindcraft2.md](references/zencloud-bindcraft2.md).
-It covers total target-plus-binder size, bounded OOM recovery and reviewed
-cropping, and distinguishes functional tests from binder discovery. Observed
-execution sizes are not guaranteed capacity limits or proof of accepted designs.
 
 For BoltzGen on rented compute, read
 [references/boltzgen/zencloud-boltzgen.md](references/boltzgen/zencloud-boltzgen.md).
